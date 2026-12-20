@@ -67,11 +67,16 @@ def gerar_midias(tmp: Path) -> dict:
     fonte = next((f for f in ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf",
                               "/System/Library/Fonts/Supplemental/Arial Bold.ttf"] if Path(f).exists()), None)
     partes = []
+    if fonte:  # copia a fonte para a pasta temporária: caminho sem "C:" evita o escape de ":" nos filtros do FFmpeg
+        shutil.copy(fonte, tmp / "fonte.ttf")
     for i, (cor, txt) in enumerate([("0x1E3A8A", "ENSAIO EM CASA"), ("0xB91C1C", "PRONTO EM 6H"), ("0x15803D", "CHAME NO WHATS")]):
         out = tmp / f"p{i}.mp4"
-        dt = f",drawtext=fontfile={fonte.replace(':', chr(92) + ':')}:text='{txt}':fontsize=110:fontcolor=white:x=(w-tw)/2:y=(h-th)/2" if fonte else ""
-        subprocess.run([ff, "-y", "-f", "lavfi", "-i", f"color=c={cor}:s=1080x1920:d=3:r=30", "-vf", f"format=yuv420p{dt}",
-                        "-c:v", "libx264", "-preset", "ultrafast", str(out)], check=True, capture_output=True)
+        dt = f",drawtext=fontfile=fonte.ttf:text='{txt}':fontsize=110:fontcolor=white:x=(w-tw)/2:y=(h-th)/2" if fonte else ""
+        r = subprocess.run([ff, "-y", "-f", "lavfi", "-i", f"color=c={cor}:s=1080x1920:d=3:r=30", "-vf", f"format=yuv420p{dt}",
+                            "-c:v", "libx264", "-preset", "ultrafast", out.name], cwd=tmp, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            raise SystemExit("FFmpeg falhou ao gerar a mídia de teste:\n" + r.stderr[-1500:])
         partes.append(out)
     lista = tmp / "l.txt"
     lista.write_text("".join(f"file '{p.name}'\n" for p in partes))
