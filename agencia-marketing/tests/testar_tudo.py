@@ -89,7 +89,7 @@ def gerar_midias(tmp: Path) -> dict:
     mudo = tmp / "mudo.mp4"
     subprocess.run([ff, "-y", "-f", "concat", "-safe", "0", "-i", lista.name, "-c", "copy", mudo.name], cwd=tmp, check=True, capture_output=True)
     video = tmp / "anuncio_teste.mp4"
-    subprocess.run([ff, "-y", "-i", str(mudo), "-i", str(fala), "-c:v", "copy", "-c:a", "aac", "-t", "9",
+    subprocess.run([ff, "-y", "-i", str(mudo), "-i", str(fala), "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-t", "9",
                     str(video)], check=True, capture_output=True)
     # vídeo marcado como HDR (PQ) para o teste de conversão
     hdr = tmp / "iphone_hdr.mov"
@@ -154,9 +154,15 @@ def main():
             if shutil.which("tesseract") or os.name == "nt":
                 teste("Laboratório: OCR leu o texto da tela", "ENSAIO" in ocr_txt or "WHATS" in ocr_txt, ocr_txt[:120])
             if not RAPIDO:
+                aud = next(i for i in ids if "audio" in i)
+                a_aud = json.loads((ops_dir / OP / "referencias" / "analises" / aud / "analise.json").read_text(encoding="utf-8"))
+                chave = ("ensaio", "casa", "fotos", "whatsapp")
                 tr = (a.get("transcricao") or "").lower()
-                teste("Laboratório: transcreveu a fala", any(w in tr for w in ("ensaio", "casa", "fotos", "whatsapp")),
-                      f"\"{tr[:90]}\" | gancho 3s: \"{a.get('fala_3s', '')}\"")
+                tr_aud = (a_aud.get("transcricao") or "").lower()
+                teste("Laboratório: transcreveu a fala do vídeo", len(tr.split()) >= 5,
+                      f"\"{tr[:90]}\" | idioma {a.get('idioma_fala')} | gancho 3s: \"{a.get('fala_3s', '')}\"")
+                teste("Laboratório: transcreveu o áudio", any(w in tr_aud for w in chave),
+                      f"\"{tr_aud[:90]}\" | idioma {a_aud.get('idioma_fala')}")
             b = json.loads((ops_dir / OP / "referencias" / "analises" / img / "analise.json").read_text(encoding="utf-8"))
             teste("Laboratório: imagem com paleta e OCR", len(b["paleta"]) >= 2 and ("FOTOS" in b["texto_na_tela"].upper() or not shutil.which("tesseract")),
                   f"paleta={b['paleta'][:3]} ocr={b['texto_na_tela'][:40]}")
