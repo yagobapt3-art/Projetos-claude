@@ -48,7 +48,8 @@
     "ask": [
       "Bash(npm install -g:*)",
       "Bash(pip install:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "mcp__meta-ads"
     ]
   },
   "hooks": {
