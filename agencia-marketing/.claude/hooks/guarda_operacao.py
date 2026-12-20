@@ -14,10 +14,17 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent.parent
 OPERACOES = (RAIZ / "operacoes").resolve()
 
+# No Windows, entrada e saída em UTF-8 (senão acentos chegam trocados ao Claude Code).
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 
 def main() -> int:
     try:
-        dados = json.load(sys.stdin)
+        dados = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
     except Exception:
         return 0
     entrada = dados.get("tool_input") or {}
