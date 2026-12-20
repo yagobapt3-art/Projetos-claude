@@ -1,0 +1,11 @@
+# Identidade visual usada pelos scripts de criativo (criativo_estatico.py, video_pipeline.py)
+cores:
+  fundo: "#FFFFFF"
+  texto: "#1A1A1A"
+  destaque: "#E4572E"
+  cta_fundo: "#1A1A1A"
+  cta_texto: "#FFFFFF"
+fonte_titulo: ""      # caminho de um .ttf; vazio = fonte padrão do sistema
+fonte_texto: ""
+logo: ""              # caminho relativo à pasta da operação, ex.: marca/logo.png
+estilo_imagem: ""     # descrição curta para geradores de imagem

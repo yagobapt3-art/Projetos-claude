@@ -1,0 +1,21 @@
+# Ficha da operação Biblioteca Neurovisual. Nada aqui é lido por outra operação.
+slug: biblioteca-neurovisual
+nome: "Biblioteca Neurovisual"
+mercado: "BR (versão em espanhol em estudo)"
+idioma: "pt-BR"
+moeda: BRL
+modelo_venda: "página de vendas (Lovable) + checkout Zuptos; entrega por link do Google Drive"
+produto_tipo: "produto digital low ticket: materiais visuais para crianças autistas"
+ofertas_base: ["Básico", "Completo", "Completo Especial"]
+imposto_meta: 0.1385
+taxa_plataforma: 0.0           # preencher a taxa da Zuptos
+custo_unitario: 0.0
+ferramentas: [Meta Ads, Lovable, Zuptos, Google Drive]
+contas:
+  meta_ads_conta: ""
+  pixel_id: ""                 # Pixel próprio a configurar
+links:
+  pagina: ""
+  checkout: ""
+regras_de_copy: "Light Copy vale aqui, ajustado pelo tom-de-marca.md"
+etica: "Nicho de saúde infantil: nada de promessa de cura, melhora garantida ou estudo inventado. Argumento científico só com fonte real."

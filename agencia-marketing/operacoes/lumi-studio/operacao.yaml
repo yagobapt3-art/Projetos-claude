@@ -1,0 +1,24 @@
+# Ficha da operação Lumi Studio. Nada aqui é lido por outra operação.
+slug: lumi-studio
+nome: "Lumi Studio"
+mercado: "BR (expansão em estudo: México)"
+idioma: "pt-BR"
+moeda: BRL
+modelo_venda: "X1 no WhatsApp: anúncio Meta → WhatsApp → automação ZapData → Pix ou link Mercado Pago → entrega pelo WhatsApp"
+produto_tipo: "serviço: ensaio fotográfico feito com IA a partir das fotos da cliente"
+pacotes:
+  - {nome: "Básico", preco: 19.90}
+  - {nome: "Intermediário", preco: 34.90}
+  - {nome: "Completo", preco: 49.90}
+prazo_entrega_horas: 6
+imposto_meta: 0.1385
+taxa_plataforma: 0.0           # preencher a taxa do Mercado Pago/Pix usada
+custo_unitario: 0.0            # preencher o custo de produção por ensaio
+ferramentas: [Meta Ads, ZapData, Mercado Pago, Fábrica de Criativos]
+contas:
+  meta_ads_conta: ""
+  pixel_id: ""
+links:
+  whatsapp: ""
+regras_de_copy: "marca/tom-de-marca.md manda sobre o Light Copy e sobre as regras americanas das skills de copy"
+etica: "IA pode demonstrar o serviço e o processo; nunca inventar cliente ou depoimento. Foto de cliente em anúncio só com autorização."

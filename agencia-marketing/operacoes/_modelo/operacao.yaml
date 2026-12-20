@@ -1,0 +1,19 @@
+# Ficha da operação. Cada operação tem a sua; nada aqui é lido por outra operação.
+slug: __SLUG__
+nome: "__NOME__"
+mercado: "__MERCADO__"          # país ou países onde anuncia
+idioma: "__IDIOMA__"
+moeda: BRL
+modelo_venda: "__MODELO__"      # ex.: página + checkout, X1 no WhatsApp
+produto_tipo: ""               # serviço, produto digital, físico
+imposto_meta: 0.1385           # imposto sobre o gasto com anúncios (13,85% no Brasil)
+taxa_plataforma: 0.0           # taxa do checkout/gateway sobre a venda (ex.: 0.0699)
+custo_unitario: 0.0            # custo para entregar cada venda
+ferramentas: []                # ex.: [Meta Ads, Lovable, Zuptos]
+contas:
+  meta_ads_conta: ""           # ID da conta de anúncios (não é segredo; token nunca aqui)
+  pixel_id: ""
+links:
+  pagina: ""
+  checkout: ""
+regras_de_copy: "marca/tom-de-marca.md manda sobre qualquer regra genérica de copy"

@@ -1,0 +1,25 @@
+# segredos
+.env
+.env.*
+!config/.env.example
+# ambientes e caches
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.claude/settings.local.json
+# estado local
+.operacao-ativa
+# mídia e dados pesados ou privados das operações (ficam só no seu computador)
+operacoes/*/referencias/entrada/*/
+operacoes/*/referencias/analises/*/quadros/
+operacoes/*/criativos/videos/**
+operacoes/*/criativos/exportados/**
+operacoes/*/campanhas/dados/**
+!operacoes/**/.gitkeep
+*.mp4
+*.mov
+*.wav
+*.mp3
+# sons que fazem parte da skill media-use
+!.claude/skills/**/*.mp3

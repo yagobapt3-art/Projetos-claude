@@ -1,0 +1,10 @@
+cores:
+  fundo: "#F4F8FB"
+  texto: "#1F3A4D"
+  destaque: "#2E86AB"
+  cta_fundo: "#F18F01"
+  cta_texto: "#FFFFFF"
+fonte_titulo: ""
+fonte_texto: ""
+logo: ""
+estilo_imagem: "ilustração limpa e acolhedora, cores calmas, materiais visuais em uso em casa e na escola"
