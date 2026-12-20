@@ -35,8 +35,38 @@ if (-not (Tem "winget")) {
 Ok "winget"
 
 Passo "2. Programas do sistema"
-Winget-Instalar "Python.Python.3.12" "py" "Python 3.12"
-Winget-Instalar "OpenJS.NodeJS.LTS" "node" "Node.js LTS"
+# Python: o "python" da pasta WindowsApps é só um atalho da Microsoft Store, não serve.
+function Achar-Python312 {
+    if (Tem "py") {
+        try { $p = (& py -3.12 -c "import sys; print(sys.executable)" 2>$null); if ($LASTEXITCODE -eq 0 -and $p) { return $p.Trim() } } catch { }
+    }
+    foreach ($c in @("$env:LOCALAPPDATA\Programs\Python\Python312\python.exe", "$env:ProgramFiles\Python312\python.exe")) {
+        if (Test-Path $c) { return $c }
+    }
+    return $null
+}
+$Python312 = Achar-Python312
+if (-not $Python312) {
+    Write-Host "  ... instalando Python 3.12 (Python.Python.3.12)"
+    winget install --id Python.Python.3.12 -e --accept-source-agreements --accept-package-agreements --silent | Out-Host
+    Atualizar-Path
+    $Python312 = Achar-Python312
+}
+if ($Python312) { Ok "Python 3.12 em $Python312" }
+else { Write-Host "Python 3.12 não foi encontrado depois da instalação. Feche e abra o PowerShell e rode de novo." -ForegroundColor Red; exit 1 }
+
+# Node: precisa da versão 22 ou mais nova (HyperFrames e Claude Code).
+$NodeMaior = 0
+if (Tem "node") { $NodeMaior = [int]((node --version).TrimStart("v").Split(".")[0]) }
+if ($NodeMaior -ge 22) { Ok "Node.js $(node --version) já instalado" }
+else {
+    Write-Host "  ... instalando/atualizando Node.js LTS (havia: v$NodeMaior)"
+    winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements --silent | Out-Host
+    if ($LASTEXITCODE -ne 0) { winget upgrade --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements --silent | Out-Host }
+    Atualizar-Path
+    if ((Tem "node") -and ([int]((node --version).TrimStart("v").Split(".")[0]) -ge 22)) { Ok "Node.js $(node --version)" }
+    else { Aviso "Node.js continua abaixo da versão 22. Desinstale o Node antigo em Configurações > Aplicativos e rode de novo." }
+}
 Winget-Instalar "Git.Git" "git" "Git"
 Winget-Instalar "Gyan.FFmpeg" "ffmpeg" "FFmpeg"
 Winget-Instalar "UB-Mannheim.TesseractOCR" $null "Tesseract OCR"
@@ -78,7 +108,7 @@ if (Tem "hyperframes") {
 } else { Aviso "HyperFrames não instalou" }
 
 Passo "4. Ambiente Python da agência (.venv)"
-if (-not (Test-Path ".venv\Scripts\python.exe")) { py -3.12 -m venv .venv }
+if (-not (Test-Path ".venv\Scripts\python.exe")) { & $Python312 -m venv .venv }
 $Py = Join-Path $Raiz ".venv\Scripts\python.exe"
 & $Py -m pip install --upgrade pip | Out-Host
 & $Py -m pip install -r requirements.txt | Out-Host
