@@ -61,6 +61,12 @@ def gerar_midias(tmp: Path) -> dict:
              "Clique no botão e chame no WhatsApp.")
     if shutil.which("espeak-ng"):
         subprocess.run(["espeak-ng", "-v", "pt-br", "-s", "150", "-w", str(fala), texto], check=True)
+    elif os.name == "nt":  # voz do próprio Windows (SAPI), de preferência em português
+        ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+              "$v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'pt*' } | Select-Object -First 1; "
+              "if ($v) { $s.SelectVoice($v.VoiceInfo.Name) }; "
+              f"$s.SetOutputToWaveFile('{fala}'); $s.Speak('{texto}'); $s.Dispose()")
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, capture_output=True)
     else:
         subprocess.run([ff, "-y", "-f", "lavfi", "-i", "sine=f=440:d=9", str(fala)], check=True, capture_output=True)
     # três cenas de cores diferentes (cortes nítidos) com texto grande na tela
@@ -159,7 +165,7 @@ def main():
 
             # ---------- vídeo ----------
             ok, r = py("video_pipeline.py", "info", str(m["video"]))
-            teste("Vídeo: info", ok and '"duracao"' in r.stdout)
+            teste("Vídeo: info", ok and '"duracao"' in r.stdout, "" if ok else r.stderr.strip()[-300:])
             ok, r = py("video_pipeline.py", "hdr-sdr", str(m["hdr"]))
             sdr = ops_dir / OP / "criativos" / "videos" / "iphone_hdr_sdr.mp4"
             info = json.loads(py("video_pipeline.py", "info", str(sdr))[1].stdout) if sdr.exists() else {}
@@ -168,7 +174,10 @@ def main():
             if not RAPIDO:
                 ok, r = py("video_pipeline.py", "legendar", str(m["video"]))
                 leg = ops_dir / OP / "criativos" / "videos" / "anuncio_teste_legendado.mp4"
-                dur_o = json.loads(py("video_pipeline.py", "info", str(m["video"]))[1].stdout)["duracao"]
+                ok_i, r_i = py("video_pipeline.py", "info", str(m["video"]))
+                if not ok_i:
+                    raise SystemExit("video_pipeline.py info falhou:\n" + r_i.stderr[-800:])
+                dur_o = json.loads(r_i.stdout)["duracao"]
                 dur_l = json.loads(py("video_pipeline.py", "info", str(leg))[1].stdout)["duracao"] if leg.exists() else 0
                 teste("Vídeo: legenda queimada sem cortar duração", ok and abs(dur_o - dur_l) < 0.15, f"{dur_o:.2f}s → {dur_l:.2f}s")
             ok, r = py("video_pipeline.py", "formatos", str(m["video"]), "--formatos", "4x5,1x1")

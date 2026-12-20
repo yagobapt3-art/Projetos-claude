@@ -103,9 +103,18 @@ def registrar_historico(slug: str, texto: str) -> None:
         f.write(f"- {agora} — {texto}\n")
 
 
+def _achar_winget(nome: str) -> str | None:
+    """No Windows, acha o FFmpeg do winget mesmo quando o PATH do terminal ainda não foi atualizado."""
+    if os.name != "nt":
+        return None
+    base = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet"
+    cands = [base / "Links" / f"{nome}.exe"] + sorted((base / "Packages").glob(f"Gyan.FFmpeg*/*/bin/{nome}.exe"), reverse=True)
+    return next((str(c) for c in cands if c.exists()), None)
+
+
 def achar_ffmpeg() -> str:
     """FFmpeg do sistema; se não houver, o que vem com imageio-ffmpeg."""
-    exe = shutil.which("ffmpeg")
+    exe = shutil.which("ffmpeg") or _achar_winget("ffmpeg")
     if exe:
         return exe
     try:
@@ -117,7 +126,7 @@ def achar_ffmpeg() -> str:
 
 
 def achar_ffprobe() -> str | None:
-    exe = shutil.which("ffprobe")
+    exe = shutil.which("ffprobe") or _achar_winget("ffprobe")
     if exe:
         return exe
     ff = Path(achar_ffmpeg())
